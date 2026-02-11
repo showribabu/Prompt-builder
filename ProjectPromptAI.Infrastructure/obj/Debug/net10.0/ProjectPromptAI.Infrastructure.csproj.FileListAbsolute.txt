@@ -1,0 +1,15 @@
+D:\Prompt builder\ProjectPromptAI.Infrastructure\bin\Debug\net10.0\ProjectPromptAI.Infrastructure.deps.json
+D:\Prompt builder\ProjectPromptAI.Infrastructure\bin\Debug\net10.0\ProjectPromptAI.Infrastructure.dll
+D:\Prompt builder\ProjectPromptAI.Infrastructure\bin\Debug\net10.0\ProjectPromptAI.Infrastructure.pdb
+D:\Prompt builder\ProjectPromptAI.Infrastructure\bin\Debug\net10.0\ProjectPromptAI.Core.dll
+D:\Prompt builder\ProjectPromptAI.Infrastructure\bin\Debug\net10.0\ProjectPromptAI.Core.pdb
+D:\Prompt builder\ProjectPromptAI.Infrastructure\obj\Debug\net10.0\ProjectPromptAI.Infrastructure.csproj.AssemblyReference.cache
+D:\Prompt builder\ProjectPromptAI.Infrastructure\obj\Debug\net10.0\ProjectPromptAI.Infrastructure.GeneratedMSBuildEditorConfig.editorconfig
+D:\Prompt builder\ProjectPromptAI.Infrastructure\obj\Debug\net10.0\ProjectPromptAI.Infrastructure.AssemblyInfoInputs.cache
+D:\Prompt builder\ProjectPromptAI.Infrastructure\obj\Debug\net10.0\ProjectPromptAI.Infrastructure.AssemblyInfo.cs
+D:\Prompt builder\ProjectPromptAI.Infrastructure\obj\Debug\net10.0\ProjectPromptAI.Infrastructure.csproj.CoreCompileInputs.cache
+D:\Prompt builder\ProjectPromptAI.Infrastructure\obj\Debug\net10.0\ProjectP.247917A3.Up2Date
+D:\Prompt builder\ProjectPromptAI.Infrastructure\obj\Debug\net10.0\ProjectPromptAI.Infrastructure.dll
+D:\Prompt builder\ProjectPromptAI.Infrastructure\obj\Debug\net10.0\refint\ProjectPromptAI.Infrastructure.dll
+D:\Prompt builder\ProjectPromptAI.Infrastructure\obj\Debug\net10.0\ProjectPromptAI.Infrastructure.pdb
+D:\Prompt builder\ProjectPromptAI.Infrastructure\obj\Debug\net10.0\ref\ProjectPromptAI.Infrastructure.dll

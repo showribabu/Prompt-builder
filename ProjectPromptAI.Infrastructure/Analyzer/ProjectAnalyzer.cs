@@ -1,0 +1,155 @@
+using System.Text;
+using ProjectPromptAI.Core.Domain.Entities;
+using ProjectPromptAI.Core.Domain.Enums;
+using ProjectPromptAI.Core.Domain.Interfaces;
+
+namespace ProjectPromptAI.Infrastructure.Analyzer;
+
+public class ProjectAnalyzer : IProjectAnalyzer
+{
+    private static readonly HashSet<string> IgnoredDirectories = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".git", ".vs", ".idea", ".vscode", "bin", "obj", "node_modules", "dist", "build", "packages", "artifacts", "test-results"
+    };
+
+    private static readonly HashSet<string> IgnoredExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".dll", ".exe", ".pdb", ".so", ".dylib", ".zip", ".tar", ".gz", ".7z", ".png", ".jpg", ".jpeg", ".gif", ".ico", ".svg", ".mp4", ".mp3", ".pdf", ".doc", ".docx", ".xls", ".xlsx"
+    };
+
+    public async Task<ProjectContext> AnalyzeAsync(string rootPath, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(rootPath) || !Directory.Exists(rootPath))
+            throw new DirectoryNotFoundException($"Directory not found: {rootPath}");
+
+        var context = new ProjectContext
+        {
+            RootPath = rootPath,
+            ProjectName = new DirectoryInfo(rootPath).Name,
+            LastScannedData = DateTime.Now
+        };
+
+        context.RootNode = await ScanDirectoryAsync(new DirectoryInfo(rootPath), context, ct);
+        
+        // Post-scan analysis
+        DetectProjectMetadata(context);
+
+        return context;
+    }
+
+    private async Task<FileNode> ScanDirectoryAsync(DirectoryInfo dir, ProjectContext context, CancellationToken ct)
+    {
+        ct.ThrowIfCancellationRequested();
+
+        var node = new FileNode
+        {
+            FileName = dir.Name,
+            RelativePath = Path.GetRelativePath(context.RootPath, dir.FullName),
+            IsDirectory = true
+        };
+
+        try
+        {
+            foreach (var file in dir.EnumerateFiles())
+            {
+                if (IgnoredExtensions.Contains(file.Extension)) continue;
+
+                var fileNode = await ProcessFileAsync(file, context, ct);
+                node.Children.Add(fileNode);
+                context.AllFiles.Add(fileNode);
+                context.TotalTokenCount += fileNode.TokenCount;
+            }
+
+            foreach (var subDir in dir.EnumerateDirectories())
+            {
+                if (IgnoredDirectories.Contains(subDir.Name)) continue;
+
+                var subDirNode = await ScanDirectoryAsync(subDir, context, ct);
+                node.Children.Add(subDirNode);
+            }
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Log or handle access denied
+        }
+        catch (Exception ex)
+        {
+            // Log general error
+            Console.WriteLine($"Error scanning directory {dir.FullName}: {ex.Message}");
+        }
+
+        return node;
+    }
+
+    private async Task<FileNode> ProcessFileAsync(FileInfo file, ProjectContext context, CancellationToken ct)
+    {
+        var node = new FileNode
+        {
+            FileName = file.Name,
+            Extension = file.Extension.ToLowerInvariant(),
+            RelativePath = Path.GetRelativePath(context.RootPath, file.FullName),
+            IsDirectory = false,
+            SizeBytes = file.Length
+        };
+
+        // Only read content for code files or small text files
+        if (node.IsCodeFile || node.SizeBytes < 500 * 1024) // Limit content reading to 500KB
+        {
+            try
+            {
+                node.Content = await File.ReadAllTextAsync(file.FullName, ct);
+                node.TokenCount = EstimateTokens(node.Content);
+            }
+            catch (Exception)
+            {
+                node.Content = "[Error reading file]";
+            }
+        }
+        else
+        {
+            node.Content = "[File too large or binary]";
+        }
+
+        return node;
+    }
+
+    private int EstimateTokens(string content)
+    {
+        // Simple heuristic: ~4 characters per token
+        if (string.IsNullOrEmpty(content)) return 0;
+        return content.Length / 4;
+    }
+
+    private void DetectProjectMetadata(ProjectContext context)
+    {
+        // Simple heuristics for language detection
+        var extensions = context.AllFiles.Select(f => f.Extension).GroupBy(e => e).OrderByDescending(g => g.Count());
+        var topExtension = extensions.FirstOrDefault()?.Key;
+
+        context.PrimaryLanguage = topExtension switch
+        {
+            ".cs" => ProjectLanguage.CSharp,
+            ".ts" => ProjectLanguage.TypeScript,
+            ".js" => ProjectLanguage.JavaScript,
+            ".py" => ProjectLanguage.Python,
+            ".java" => ProjectLanguage.Java,
+            ".go" => ProjectLanguage.Go,
+            ".rs" => ProjectLanguage.Rust,
+            _ => ProjectLanguage.Unknown
+        };
+
+        // Architecture detection (heuristic)
+        if (context.AllFiles.Any(f => f.RelativePath.Contains("Controllers") && f.RelativePath.Contains("Views")))
+        {
+            context.DetectedArchitecture = ArchitectureType.MVC;
+        }
+        else if (context.AllFiles.Any(f => f.RelativePath.Contains("ViewModels")))
+        {
+            context.DetectedArchitecture = ArchitectureType.MVVM;
+        }
+        else if (context.AllFiles.Any(f => f.RelativePath.Contains("Domain") && f.RelativePath.Contains("Application") && f.RelativePath.Contains("Infrastructure")))
+        {
+            context.DetectedArchitecture = ArchitectureType.CleanArchitecture;
+        }
+    }
+}

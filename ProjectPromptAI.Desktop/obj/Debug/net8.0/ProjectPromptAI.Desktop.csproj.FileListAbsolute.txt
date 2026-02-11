@@ -1,0 +1,10 @@
+D:\Prompt builder\ProjectPromptAI.Desktop\obj\Debug\net8.0\ProjectPromptAI.Desktop.csproj.AssemblyReference.cache
+D:\Prompt builder\ProjectPromptAI.Desktop\obj\Debug\net8.0\Avalonia\Resources.Inputs.cache
+D:\Prompt builder\ProjectPromptAI.Desktop\obj\Debug\net8.0\Avalonia\resources
+D:\Prompt builder\ProjectPromptAI.Desktop\obj\Debug\net8.0\ProjectPromptAI.Desktop.GeneratedMSBuildEditorConfig.editorconfig
+D:\Prompt builder\ProjectPromptAI.Desktop\obj\Debug\net8.0\ProjectPromptAI.Desktop.AssemblyInfoInputs.cache
+D:\Prompt builder\ProjectPromptAI.Desktop\obj\Debug\net8.0\ProjectPromptAI.Desktop.AssemblyInfo.cs
+D:\Prompt builder\ProjectPromptAI.Desktop\obj\Debug\net8.0\ProjectPromptAI.Desktop.csproj.CoreCompileInputs.cache
+D:\Prompt builder\ProjectPromptAI.Desktop\obj\Debug\net8.0\ProjectPromptAI.Desktop.dll
+D:\Prompt builder\ProjectPromptAI.Desktop\obj\Debug\net8.0\refint\ProjectPromptAI.Desktop.dll
+D:\Prompt builder\ProjectPromptAI.Desktop\obj\Debug\net8.0\ProjectPromptAI.Desktop.pdb

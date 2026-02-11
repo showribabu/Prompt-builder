@@ -1,0 +1,118 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="using:ProjectPromptAI.Desktop.ViewModels"
+        mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="700"
+        x:Class="ProjectPromptAI.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="ProjectPromptAI - Intelligent Prompt Engineering Assistant"
+        Icon="/Assets/avalonia-logo.ico"
+        WindowState="Normal"
+        WindowStartupLocation="CenterScreen"
+        Background="#1E1E1E"
+        Foreground="White">
+
+    <Design.DataContext>
+        <vm:MainViewModel/>
+    </Design.DataContext>
+
+    <Grid RowDefinitions="Auto, *, Auto" Margin="20">
+        
+        <!-- Header Section -->
+        <Grid Grid.Row="0" ColumnDefinitions="Auto, *, Auto" Margin="0,0,0,20">
+            <Button Content="Open Project Folder" Command="{Binding SelectFolderCommand}" 
+                    Background="#007ACC" Foreground="White" Padding="15,8" CornerRadius="4"/>
+            <TextBox Text="{Binding ProjectPath}" Grid.Column="1" Margin="10,0" 
+                     Watermark="Select a project folder to begin..." 
+                     VerticalContentAlignment="Center" IsReadOnly="True" Background="#2D2D30" Foreground="White" BorderThickness="0"/>
+            <Button Content="Analyze Project" Command="{Binding AnalyzeCommand}" IsEnabled="{Binding CanAnalyze}"
+                    Background="#28A745" Foreground="White" Padding="20,8" CornerRadius="4" Grid.Column="2"/>
+        </Grid>
+
+        <!-- Main Content Area -->
+        <Grid Grid.Row="1" ColumnDefinitions="300, 20, *">
+            
+            <!-- Left Panel: Project Context -->
+            <Border Grid.Column="0" Background="#252526" CornerRadius="4" Padding="15">
+                <Grid RowDefinitions="Auto, Auto, *">
+                    <TextBlock Text="Project Context" FontWeight="Bold" FontSize="16" Margin="0,0,0,10"/>
+                    
+                    <StackPanel Grid.Row="1" Spacing="8">
+                        <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="#CCCCCC"/>
+                        <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsLoading}" Height="4"/>
+                    </StackPanel>
+
+                    <ScrollViewer Grid.Row="2" Margin="0,15,0,0">
+                        <StackPanel Spacing="10" IsVisible="{Binding IsAnalysisComplete}">
+                            <TextBlock Text="Summary" FontWeight="SemiBold" FontSize="14"/>
+                            <TextBlock Text="{Binding CurrentContext.ProjectName, StringFormat='Name: {0}'}"/>
+                            <TextBlock Text="{Binding CurrentContext.PrimaryLanguage, StringFormat='Language: {0}'}"/>
+                            <TextBlock Text="{Binding CurrentContext.DetectedArchitecture, StringFormat='Architecture: {0}'}"/>
+                            <TextBlock Text="{Binding CurrentContext.TotalTokenCount, StringFormat='Tokens: {0:N0}'}"/>
+                            <TextBlock Text="{Binding CurrentContext.AllFiles.Count, StringFormat='Files Scanned: {0}'}"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+
+            <!-- Right Panel: Prompt Generation -->
+            <Grid Grid.Column="2" RowDefinitions="Auto, *, Auto, 20, Auto">
+                
+                <!-- Input Section -->
+                <Grid Grid.Row="0" RowDefinitions="Auto, Auto" Margin="0,0,0,15">
+                    <TextBlock Text="What do you want to accomplish?" FontWeight="Bold" Margin="0,0,0,5"/>
+                    <TextBox Text="{Binding UserRequest}" Height="60" AcceptsReturn="True" TextWrapping="Wrap"
+                             Watermark="e.g., 'Refactor the authentication service', 'Add unit tests for the prompt engine', 'Explain the architecture'..."
+                             Background="#2D2D30" Foreground="White" BorderThickness="0" Padding="10"/>
+                </Grid>
+
+                <!-- Prompt Output -->
+                <Border Grid.Row="1" Background="#1E1E1E" BorderBrush="#333333" BorderThickness="1" CornerRadius="4">
+                    <Grid RowDefinitions="Auto, *">
+                        <TextBlock Text="Generated Prompt" FontWeight="Bold" Margin="10" Foreground="#007ACC"/>
+                        <TextBox Grid.Row="1" Text="{Binding GeneratedPrompt}" AcceptsReturn="True" TextWrapping="Wrap" 
+                                 IsReadOnly="True" Background="Transparent" Foreground="#D4D4D4" BorderThickness="0" Margin="10,0,10,10"
+                                 FontFamily="Consolas, Courier New, Monospace"/>
+                    </Grid>
+                </Border>
+
+                <!-- Action Buttons -->
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,10,0,0">
+                    <Button Content="Generate Prompt" Command="{Binding GeneratePromptCommand}" IsEnabled="{Binding CanGenerate}"
+                            Background="#007ACC" Foreground="White" Padding="20,8" CornerRadius="4"/>
+                    <Button Content="Copy to Clipboard" Command="{Binding CopyCommand}" IsEnabled="{Binding IsPromptGenerated}"
+                            Background="#444444" Foreground="White" Padding="20,8" CornerRadius="4"/>
+                </StackPanel>
+
+                <!-- Quality Score -->
+                <Border Grid.Row="4" Background="#252526" CornerRadius="4" Padding="15" IsVisible="{Binding IsPromptGenerated}">
+                    <Grid ColumnDefinitions="*, Auto">
+                        <StackPanel>
+                            <TextBlock Text="Prompt Quality Score" FontWeight="Bold" Margin="0,0,0,5"/>
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Text="{Binding CurrentScore.OverallScore, StringFormat='{0:F1}%'}" 
+                                           FontSize="24" FontWeight="Bold" Foreground="{Binding CurrentScore.IsPassing, Converter={x:Static Brushes.Green}}"/> <!-- Simple binding, no converter for now -->
+                                <TextBlock Text="{Binding CurrentScore.IsPassing, StringFormat='(Passing)'}" VerticalAlignment="Bottom" Margin="0,0,0,4"/>
+                            </StackPanel>
+                            <TextBlock Text="Weaknesses:" FontWeight="SemiBold" Margin="0,5,0,2"/>
+                            <ItemsControl ItemsSource="{Binding CurrentScore.Weaknesses}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Foreground="#FF6B6B" Margin="0,0,0,2"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <!-- Status Bar -->
+        <Border Grid.Row="2" Background="#007ACC" Height="25" CornerRadius="0,0,4,4" Margin="-20,0,-20,-20">
+            <TextBlock Text="Ready" Foreground="White" VerticalAlignment="Center" Margin="10,0" FontSize="12"/>
+        </Border>
+
+    </Grid>
+</Window>

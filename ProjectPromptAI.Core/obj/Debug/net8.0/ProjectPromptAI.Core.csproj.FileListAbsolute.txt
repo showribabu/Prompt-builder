@@ -1,0 +1,11 @@
+D:\Prompt builder\ProjectPromptAI.Core\bin\Debug\net8.0\ProjectPromptAI.Core.deps.json
+D:\Prompt builder\ProjectPromptAI.Core\bin\Debug\net8.0\ProjectPromptAI.Core.dll
+D:\Prompt builder\ProjectPromptAI.Core\bin\Debug\net8.0\ProjectPromptAI.Core.pdb
+D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ProjectPromptAI.Core.GeneratedMSBuildEditorConfig.editorconfig
+D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ProjectPromptAI.Core.AssemblyInfoInputs.cache
+D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ProjectPromptAI.Core.AssemblyInfo.cs
+D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ProjectPromptAI.Core.csproj.CoreCompileInputs.cache
+D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ProjectPromptAI.Core.dll
+D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\refint\ProjectPromptAI.Core.dll
+D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ProjectPromptAI.Core.pdb
+D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ref\ProjectPromptAI.Core.dll
