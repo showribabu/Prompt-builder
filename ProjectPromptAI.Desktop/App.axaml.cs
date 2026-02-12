@@ -49,7 +49,7 @@ public partial class App : Application
         services.AddSingleton<IProjectAnalyzer, ProjectAnalyzer>();
         services.AddSingleton<IPromptGenerator, StandardPromptGenerator>();
         services.AddSingleton<IQAService, BasicQAService>();
-        services.AddSingleton<IAIProvider, MockAIProvider>();
+        services.AddSingleton<IAIProvider, GeminiAIProvider>();
         
         // Application Services
         services.AddSingleton<IOrchestratorService, OrchestratorService>();

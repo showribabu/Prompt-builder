@@ -5,6 +5,7 @@ D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ProjectPromptAI.Core.Gen
 D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ProjectPromptAI.Core.AssemblyInfoInputs.cache
 D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ProjectPromptAI.Core.AssemblyInfo.cs
 D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ProjectPromptAI.Core.csproj.CoreCompileInputs.cache
+D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ProjectPromptAI.Core.sourcelink.json
 D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ProjectPromptAI.Core.dll
 D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\refint\ProjectPromptAI.Core.dll
 D:\Prompt builder\ProjectPromptAI.Core\obj\Debug\net8.0\ProjectPromptAI.Core.pdb

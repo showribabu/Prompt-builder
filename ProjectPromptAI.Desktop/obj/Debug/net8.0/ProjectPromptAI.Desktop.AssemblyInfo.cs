@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("ProjectPromptAI.Desktop")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+bdfb6b38e1045273c22143ab94667f77010f4906")]
 [assembly: System.Reflection.AssemblyProductAttribute("ProjectPromptAI.Desktop")]
 [assembly: System.Reflection.AssemblyTitleAttribute("ProjectPromptAI.Desktop")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

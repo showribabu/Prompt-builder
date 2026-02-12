@@ -14,7 +14,8 @@ public class ProjectContext
     public FileNode RootNode { get; set; } = new();
     
     // Extracted flat list of relevant files for easy access
-    public List<FileNode> AllFiles { get; set; } = new();
+    public List<FileNode> AllFiles { get; set; } = new List<FileNode>();
+    public List<FileNode> RelevantFiles { get; set; } = new List<FileNode>();
     
     // AI Analysis result
     public string Summary { get; set; } = string.Empty;

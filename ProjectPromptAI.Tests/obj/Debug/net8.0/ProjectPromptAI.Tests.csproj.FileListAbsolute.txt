@@ -99,6 +99,7 @@ D:\Prompt builder\ProjectPromptAI.Tests\obj\Debug\net8.0\ProjectPromptAI.Tests.G
 D:\Prompt builder\ProjectPromptAI.Tests\obj\Debug\net8.0\ProjectPromptAI.Tests.AssemblyInfoInputs.cache
 D:\Prompt builder\ProjectPromptAI.Tests\obj\Debug\net8.0\ProjectPromptAI.Tests.AssemblyInfo.cs
 D:\Prompt builder\ProjectPromptAI.Tests\obj\Debug\net8.0\ProjectPromptAI.Tests.csproj.CoreCompileInputs.cache
+D:\Prompt builder\ProjectPromptAI.Tests\obj\Debug\net8.0\ProjectPromptAI.Tests.sourcelink.json
 D:\Prompt builder\ProjectPromptAI.Tests\obj\Debug\net8.0\ProjectP.A0F101D0.Up2Date
 D:\Prompt builder\ProjectPromptAI.Tests\obj\Debug\net8.0\ProjectPromptAI.Tests.dll
 D:\Prompt builder\ProjectPromptAI.Tests\obj\Debug\net8.0\refint\ProjectPromptAI.Tests.dll

@@ -152,4 +152,113 @@ public class ProjectAnalyzer : IProjectAnalyzer
             context.DetectedArchitecture = ArchitectureType.CleanArchitecture;
         }
     }
+
+    public async Task<List<FileNode>> SearchRelevantFilesAsync(string userRequest, ProjectContext context, CancellationToken ct = default)
+    {
+        var scoredFiles = new List<(FileNode File, int Score)>();
+        var keywords = ExtractKeywords(userRequest);
+        
+        // Parallel or simple loop 
+        foreach (var file in context.AllFiles)
+        {
+            ct.ThrowIfCancellationRequested();
+            int score = CalculateRelevanceScore(file, keywords);
+            if (score > 0)
+            {
+               scoredFiles.Add((file, score)); 
+            }
+        }
+        
+        // Sort by score descending
+        var topFiles = scoredFiles
+            .OrderByDescending(x => x.Score)
+            .Take(50) // Return top 50 candidates
+            .Select(x => x.File)
+            .ToList();
+
+        return topFiles;
+    }
+
+    private HashSet<string> ExtractKeywords(string userRequest)
+    {
+        var words = userRequest.Split(new[] { ' ', '.', ',', ':', ';', '!', '?', '(', ')', '[', ']', '{', '}' }, StringSplitOptions.RemoveEmptyEntries);
+        var keywords = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        
+        foreach (var word in words)
+        {
+            if (word.Length > 2 && !IsStopWord(word))
+            {
+                keywords.Add(word);
+                // Intelligent technical mapping
+                var lowerWord = word.ToLower();
+                
+                // UI & State mappings
+                if (lowerWord is "minimize" or "maximize" or "restore" or "window" or "topmost" or "foreground" or "focus" or "active") 
+                { 
+                    keywords.Add("Window"); keywords.Add("View"); keywords.Add("State"); keywords.Add("Visibility"); keywords.Add("Focussed"); 
+                }
+                
+                // Core Feature mappings
+                if (lowerWord is "break" or "idle" or "pause" or "stop" or "away") 
+                { 
+                    keywords.Add("Break"); keywords.Add("Idle"); keywords.Add("Session"); keywords.Add("Tracking"); keywords.Add("Status");
+                }
+                
+                // Logic mappings
+                if (lowerWord is "bug" or "fix" or "issue" or "error" or "broken" or "fail")
+                {
+                    keywords.Add("Service"); keywords.Add("Manager"); keywords.Add("Handler"); keywords.Add("Controller");
+                }
+
+                // Tech stack specific
+                if (lowerWord is "binding" or "command" or "property" or "event" or "statechanged")
+                {
+                    keywords.Add("ViewModel"); keywords.Add("View"); keywords.Add("Handler");
+                }
+            }
+        }
+        return keywords;
+    }
+
+    private bool IsStopWord(string word)
+    {
+        var stopWords = new HashSet<string>(StringComparer.OrdinalIgnoreCase) 
+        { 
+            "the", "and", "for", "that", "this", "with", "from", "have", "cannot", "what", "where", "when", "how", "should", "want", "into", "user", "reported"
+        };
+        return stopWords.Contains(word);
+    }
+
+    private int CalculateRelevanceScore(FileNode file, HashSet<string> keywords)
+    {
+        int score = 0;
+        var fileName = file.FileName;
+        var path = file.RelativePath;
+
+        foreach (var keyword in keywords)
+        {
+            // Exact filename match (Very High)
+            if (string.Equals(fileName, keyword + file.Extension, StringComparison.OrdinalIgnoreCase)) score += 50;
+            
+            // Keyword in filename (High)
+            if (fileName.Contains(keyword, StringComparison.OrdinalIgnoreCase)) score += 20;
+            
+            // Keyword in path (Medium)
+            if (path.Contains(keyword, StringComparison.OrdinalIgnoreCase)) score += 10;
+
+            // Interface matching (Medium)
+            if (fileName.StartsWith("I" + keyword, StringComparison.OrdinalIgnoreCase)) score += 15;
+            
+            // ViewModel/Service preference for logic questions
+            if (fileName.EndsWith("ViewModel.cs", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith("Service.cs", StringComparison.OrdinalIgnoreCase))
+            {
+                if (path.Contains(keyword, StringComparison.OrdinalIgnoreCase)) score += 5;
+            }
+        }
+
+        // Penalty for common/noise files if no match
+        if (score > 0 && (path.Contains("Test") || path.Contains("Mock"))) score -= 5;
+        
+        return score;
+    }
 }

@@ -12,71 +12,52 @@ public class StandardPromptGenerator : IPromptGenerator
     {
         var sb = new StringBuilder();
 
-        // 1. Role & Objective
-        sb.AppendLine("# ROLE");
-        sb.AppendLine("You are an expert Senior Software Architect and Lead Developer.");
-        sb.AppendLine("Your goal is to complete the user's task with the highest level of quality, following the project's existing patterns and architecture.");
+        // 1. High-Density System Directive
+        sb.AppendLine("## SYSTEM DIRECTIVE");
+        sb.AppendLine("You are a Principal Software Engineer. Analyze the provided context and solve the request with absolute precision.");
+        sb.AppendLine("- Adhere strictly to existing architectural patterns (MVVM, Clean Architecture).");
+        sb.AppendLine("- Identify and fix the root cause, not just the symptoms.");
+        sb.AppendLine("- Keep code changes minimal, performant, and safe.");
         sb.AppendLine();
 
-        // 2. Project Context - High Level
-        sb.AppendLine("# PROJECT CONTEXT");
-        sb.AppendLine($"Project Name: {context.ProjectName ?? "Unnamed Project"}");
-        sb.AppendLine($"Primary Language: {context.PrimaryLanguage}");
-        sb.AppendLine($"Architecture: {context.DetectedArchitecture}");
-        if (context.DetectedFrameworks.Any())
+        // 2. Reasoning Pathway (Intelligence Injection)
+        sb.AppendLine("## CORE ARCHITECTURAL REASONING");
+        if (userRequest.Contains("minimize", StringComparison.OrdinalIgnoreCase) || userRequest.Contains("window", StringComparison.OrdinalIgnoreCase))
         {
-            sb.AppendLine($"Frameworks: {string.Join(", ", context.DetectedFrameworks)}");
+            sb.AppendLine("### WINDOW MANAGEMENT HEURISTICS");
+            sb.AppendLine("- **Lifecycle Collision**: Check if a background service is forcing `WindowState = Normal` while a break or lock operation is active.");
+            sb.AppendLine("- **Focus Contention**: Ensure `Activate()` or `Topmost = true` isn't being called inside an un-guarded timer or loop.");
+            sb.AppendLine("- **State Sync**: Verify the ViewModel properly handles the 'Minimized' state transition during system-wide locks.");
+        }
+        else
+        {
+            sb.AppendLine("### GENERAL LOGIC HEURISTICS");
+            sb.AppendLine("- **Data Integrity**: Verify state changes are properly notified to the UI layer via `INotifyPropertyChanged`.");
+            sb.AppendLine("- **Resource Cleanup**: Ensure timers and event handlers are disposed to prevent memory leaks or redundant execution.");
         }
         sb.AppendLine();
 
-        // 3. Project Structure
-        sb.AppendLine("## FILE STRUCTURE");
-        sb.AppendLine("The following is a high-level overview of the project structure:");
-        // Use a breadth-first traversal or limited depth to show structure without overwhelming
-        AppendFileStructure(sb, context.RootNode, 0, 2); 
-        sb.AppendLine();
-
-        // 4. Relevant File Contents
-        sb.AppendLine("# RELEVANT FILES");
-        sb.AppendLine("I have included the content of the most relevant files for this task below.");
-        
-        // Naive selection: Include all code files up to token limit
-        // In a real implementation, we would use vector search or smart selection based on userRequest
-        int currentTokens = 0;
-        foreach (var file in context.AllFiles)
+        // 3. High-Fidelity Context (Optimized)
+        sb.AppendLine("## SOURCE CODE CONTEXT");
+        var processedFiles = new HashSet<string>();
+        foreach (var file in context.RelevantFiles?.Take(10) ?? new List<FileNode>())
         {
-            if (file.IsCodeFile && !string.IsNullOrWhiteSpace(file.Content))
-            {
-                if (currentTokens + file.TokenCount > MaxTokenLimit)
-                {
-                    sb.AppendLine($"\n[... Truncated due to length ...]");
-                    break; 
-                }
-
-                sb.AppendLine($"\n## File: {file.RelativePath}");
-                sb.AppendLine("```" + GetMarkdownLanguage(file.Extension));
-                sb.AppendLine(file.Content);
-                sb.AppendLine("```");
-                
-                currentTokens += file.TokenCount;
-            }
+            if (processedFiles.Contains(file.RelativePath) || string.IsNullOrWhiteSpace(file.Content)) continue;
+            
+            sb.AppendLine($"### [{file.RelativePath.ToUpper()}]");
+            sb.AppendLine("```" + GetMarkdownLanguage(file.Extension));
+            // Provide a slightly truncated but high-signal version if the file is large
+            var content = file.Content.Length > 8000 ? file.Content.Substring(0, 8000) + "\n// ... [Content Truncated for Optimization]" : file.Content;
+            sb.AppendLine(content.Trim());
+            sb.AppendLine("```");
+            sb.AppendLine();
+            
+            processedFiles.Add(file.RelativePath);
         }
-        sb.AppendLine();
 
-        // 5. User Request
-        sb.AppendLine("# TASK");
-        sb.AppendLine("The user has requested the following:");
-        sb.AppendLine($"> {userRequest}");
-        sb.AppendLine();
-
-        // 6. Guidelines & Constraints
-        sb.AppendLine("# GUIDELINES");
-        sb.AppendLine("- Maintain the existing architectural style (e.g., if MVVM, use ViewModels; if Clean Architecture, respect layers).");
-        sb.AppendLine("- Use descriptive variable and method names.");
-        sb.AppendLine("- Ensure all new code is properly error-handled and logged.");
-        sb.AppendLine("- Do not remove existing functionality unless explicitly asked.");
-        sb.AppendLine("- If you modify a file, output the *complete* file content or a very clear diff.");
-        sb.AppendLine("- Prioritize type safety and performance.");
+        // 4. Execution Objective
+        sb.AppendLine("## USER TASK");
+        sb.AppendLine($"> {userRequest.Trim()}");
 
         return Task.FromResult(sb.ToString());
     }
@@ -90,11 +71,11 @@ public class StandardPromptGenerator : IPromptGenerator
 
         if (node.IsDirectory && node.Children != null)
         {
-            foreach (var child in node.Children.OrderBy(c => c.IsDirectory ? 0 : 1).Take(10)) // Limit children shown
+            foreach (var child in node.Children.OrderBy(c => c.IsDirectory ? 0 : 1).Take(15)) // Show slightly more children
             {
                 AppendFileStructure(sb, child, depth + 1, maxDepth);
             }
-            if (node.Children.Count > 10)
+            if (node.Children.Count > 15)
             {
                 sb.AppendLine($"{indent}  - ...");
             }
